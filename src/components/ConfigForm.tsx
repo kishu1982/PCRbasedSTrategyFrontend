@@ -26,6 +26,7 @@ const DEFAULTS: ConfigInput = {
   pcrBearishStartLevel: 0.9,
   pcrBearishStep: 0.1,
   strikesAroundAtm: 0,
+  maxTradesPerSide: 5,
   side: "BUY",
   underlyingExchange: "NSE",
   underlyingToken: "26000",
@@ -124,6 +125,7 @@ export default function ConfigForm({
       pcrBullishStep: initial.pcrStep ?? 0.1,
       pcrBearishStep: initial.pcrStep ?? 0.1,
       strikesAroundAtm: 0,
+      maxTradesPerSide: 5,
     };
     KEYS.forEach((k) => {
       if ((initial as any)[k] !== undefined) o[k] = (initial as any)[k];
@@ -167,6 +169,14 @@ export default function ConfigForm({
       setError("Strikes around ATM must be a whole number (0 = all)");
       return;
     }
+    if (
+      !Number.isInteger(f.maxTradesPerSide ?? 5) ||
+      (f.maxTradesPerSide ?? 5) < 1
+    ) {
+      setError("Max trades per side must be a whole number of at least 1");
+      return;
+    }
+
     setSaving(true);
     setError("");
     try {
@@ -359,6 +369,16 @@ export default function ConfigForm({
               className={inputCls}
               value={f.strikesAroundAtm}
               onChange={(e) => set("strikesAroundAtm", Number(e.target.value))}
+            />
+          </Field>
+          <Field label="Max Trades Per Side">
+            <input
+              type="number"
+              min={1}
+              step={1}
+              className={inputCls}
+              value={f.maxTradesPerSide ?? 5}
+              onChange={(e) => set("maxTradesPerSide", Number(e.target.value))}
             />
           </Field>
 

@@ -22,6 +22,7 @@ export interface ConfigInput {
   pcrStep?: number;
   pcrBullishStep?: number; // default 0.1
   pcrBearishStep?: number; // default 0.1
+  maxTradesPerSide?: number; // default 5, caps pcrLots on both sides
   productType?: string;
 }
 
@@ -67,9 +68,12 @@ export interface LiveStrategy {
   // pcrStep: number;
   pcrBullishStep: number;
   pcrBearishStep: number;
+  maxTradesPerSide?: number;
   lots: {
     direction: string;
     pcrLots: number;
+    rawPcrLots?: number; // steps before the cap
+    capped?: boolean;
     lotsPerTrade: number;
     targetLots: number;
   };

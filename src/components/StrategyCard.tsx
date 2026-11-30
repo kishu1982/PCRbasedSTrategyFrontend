@@ -375,6 +375,11 @@ export default function StrategyCard({
                 label="Lots / Trade"
                 value={config.lotsPerTrade}
               />
+              <Stat
+                tone="amber"
+                label="Max trades / side"
+                value={config.maxTradesPerSide ?? 5}
+              />
             </div>
           </div>
         </div>
@@ -421,6 +426,13 @@ export default function StrategyCard({
                 <div className="mt-2 text-xl text-purple-800 dark:text-neutral-400">
                   Lots: <b>{live.lots.pcrLots}</b> × {live.lots.lotsPerTrade} ={" "}
                   <b>{live.lots.targetLots}</b> Target lots
+                  {live.lots.capped && (
+                    <span className="ml-2 align-middle">
+                      <Pill tone="amber">
+                        Capped {live.lots.rawPcrLots} → {live.lots.pcrLots}
+                      </Pill>
+                    </span>
+                  )}
                 </div>
               </div>
 
