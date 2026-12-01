@@ -23,6 +23,8 @@ export interface ConfigInput {
   pcrBullishStep?: number; // default 0.1
   pcrBearishStep?: number; // default 0.1
   maxTradesPerSide?: number; // default 5, caps pcrLots on both sides
+  startTime?: string; // 'HH:MM:SS' IST
+  stopTime?: string; // 'HH:MM:SS' IST
   productType?: string;
 }
 
@@ -69,6 +71,9 @@ export interface LiveStrategy {
   pcrBullishStep: number;
   pcrBearishStep: number;
   maxTradesPerSide?: number;
+  startTime?: string | null;
+  stopTime?: string | null;
+  tradingWindowOpen?: boolean;
   lots: {
     direction: string;
     pcrLots: number;

@@ -27,6 +27,8 @@ const DEFAULTS: ConfigInput = {
   pcrBearishStep: 0.1,
   strikesAroundAtm: 0,
   maxTradesPerSide: 5,
+  startTime: "09:15:30",
+  stopTime: "15:00:00",
   side: "BUY",
   underlyingExchange: "NSE",
   underlyingToken: "26000",
@@ -105,6 +107,9 @@ function DateField({
   );
 }
 
+// helper Some browsers return 09:16 without seconds when the seconds are 0:
+const toHms = (v: string) => (v.length === 5 ? `${v}:00` : v);
+
 export default function ConfigForm({
   initial,
   onDone,
@@ -126,6 +131,8 @@ export default function ConfigForm({
       pcrBearishStep: initial.pcrStep ?? 0.1,
       strikesAroundAtm: 0,
       maxTradesPerSide: 5,
+      startTime: "00:00:00",
+      stopTime: "23:59:59",
     };
     KEYS.forEach((k) => {
       if ((initial as any)[k] !== undefined) o[k] = (initial as any)[k];
@@ -174,6 +181,16 @@ export default function ConfigForm({
       (f.maxTradesPerSide ?? 5) < 1
     ) {
       setError("Max trades per side must be a whole number of at least 1");
+      return;
+    }
+
+    // timer check
+    if (
+      !f.startTime ||
+      !f.stopTime ||
+      !(toHms(f.startTime) < toHms(f.stopTime))
+    ) {
+      setError("Start time must be earlier than stop time (IST, HH:MM:SS)");
       return;
     }
 
@@ -379,6 +396,26 @@ export default function ConfigForm({
               className={inputCls}
               value={f.maxTradesPerSide ?? 5}
               onChange={(e) => set("maxTradesPerSide", Number(e.target.value))}
+            />
+          </Field>
+          <Field label="Algo Start Time (IST)">
+            <input
+              type="time"
+              step={1}
+              className={inputCls}
+              value={f.startTime ?? ""}
+              onChange={(e) => set("startTime", toHms(e.target.value))}
+              required
+            />
+          </Field>
+          <Field label="Algo Stop Time (IST)">
+            <input
+              type="time"
+              step={1}
+              className={inputCls}
+              value={f.stopTime ?? ""}
+              onChange={(e) => set("stopTime", toHms(e.target.value))}
+              required
             />
           </Field>
 

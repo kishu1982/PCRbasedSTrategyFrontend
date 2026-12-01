@@ -251,6 +251,11 @@ export default function StrategyCard({
             {config.side}
           </Pill>
           <Pill tone="violet">{config.tradeInstrumentType}</Pill>
+          {live && live.tradingWindowOpen !== undefined && (
+            <Pill tone={live.tradingWindowOpen ? "emerald" : "amber"}>
+              {live.tradingWindowOpen ? "Trading window open" : "Close-only"}
+            </Pill>
+          )}
         </div>
 
         <div className="flex gap-2">
@@ -379,6 +384,16 @@ export default function StrategyCard({
                 tone="amber"
                 label="Max trades / side"
                 value={config.maxTradesPerSide ?? 5}
+              />
+              <Stat
+                tone="indigo"
+                label="Start (IST)"
+                value={config.startTime ?? "-"}
+              />
+              <Stat
+                tone="indigo"
+                label="Stop (IST)"
+                value={config.stopTime ?? "-"}
               />
             </div>
           </div>
