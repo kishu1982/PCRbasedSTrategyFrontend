@@ -222,33 +222,29 @@ export default function StrategyCard({
     totalPnl > 0 ? "emerald" : totalPnl < 0 ? "rose" : "neutral";
 
   // for reflecting higest and lowest pcr per strike in the table
-  // row highlighting (ATM excluded):
-  // green = highest Put OI among the TOP_N highest-PCR strikes
-  // pink  = highest Call OI among the TOP_N lowest-PCR strikes
-  const TOP_N = 3;
+
+  // row highlighting (ATM excluded), total OI first, then PCR:
+  // 1) rank strikes by Call OI + Put OI and keep the TOP_N
+  // 2) among those, highest PCR = green, lowest PCR = pink
+  const TOP_N = 5;
   type StrikeRow = NonNullable<LiveStrategy["pcrStrikes"]>["strikes"][number];
   const atm = live?.pcrStrikes?.atmStrike ?? null;
-  const candidates = (live?.pcrStrikes?.strikes ?? []).filter(
-    (s) => typeof s.pcr === "number" && s.strike !== atm,
-  );
-  const byPcrDesc = [...candidates].sort(
-    (a, b) => (b.pcr as number) - (a.pcr as number),
-  );
-  const byPcrAsc = [...byPcrDesc].reverse();
+  const totalOi = (s: StrikeRow) => (s.ce?.oi ?? 0) + (s.pe?.oi ?? 0);
 
-  const pickMax = (
-    rows: StrikeRow[],
-    get: (s: StrikeRow) => number | null | undefined,
-  ) =>
-    rows.reduce<StrikeRow | null>((best, s) => {
-      const v = get(s);
-      if (typeof v !== "number" || v <= 0) return best;
-      return best === null || v > (get(best) as number) ? s : best;
-    }, null);
+  const topStrikes = (live?.pcrStrikes?.strikes ?? [])
+    .filter((s) => s.strike !== atm && totalOi(s) > 0)
+    .sort((a, b) => totalOi(b) - totalOi(a))
+    .slice(0, TOP_N)
+    .filter((s) => typeof s.pcr === "number");
 
-  const bullStrike = pickMax(byPcrDesc.slice(0, TOP_N), (s) => s.pe?.oi);
-  const bearPick = pickMax(byPcrAsc.slice(0, TOP_N), (s) => s.ce?.oi);
-  // if the same strike qualifies for both, keep the green one
+  const bullStrike = topStrikes.reduce<StrikeRow | null>(
+    (best, s) =>
+      best === null || (s.pcr as number) > (best.pcr as number) ? s : best,
+    null,
+  );
+  // pink = the biggest-OI strike (within the top group) that is bearish (PCR < 1)
+  const bearPick = topStrikes.find((s) => (s.pcr as number) < 1) ?? null;
+  // if only one strike qualifies, it can't be both highest and lowest: keep green
   const bearStrike =
     bearPick && bearPick.strike !== bullStrike?.strike ? bearPick : null;
 
