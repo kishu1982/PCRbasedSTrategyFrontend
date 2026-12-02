@@ -106,8 +106,19 @@ export interface LiveStrategy {
     putCount: number;
     strikes: {
       strike: number;
-      ce: { tradingSymbol: string; token: string; oi: number | null } | null;
-      pe: { tradingSymbol: string; token: string; oi: number | null } | null;
+      pcr?: number | null;
+      ce: {
+        tradingSymbol: string;
+        token: string;
+        oi: number | null;
+        ltp?: number | null;
+      } | null;
+      pe: {
+        tradingSymbol: string;
+        token: string;
+        oi: number | null;
+        ltp?: number | null;
+      } | null;
     }[];
   };
   lastExecution: null | {

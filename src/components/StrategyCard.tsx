@@ -221,13 +221,30 @@ export default function StrategyCard({
   const pnlTone: Tone =
     totalPnl > 0 ? "emerald" : totalPnl < 0 ? "rose" : "neutral";
 
+  // for reflecting higest and lowest pcr per strike in the table
+  // highest / lowest per-strike PCR among strikes that have one (for row highlighting)
+  const strikePcrs = (live?.pcrStrikes?.strikes ?? [])
+    .map((s) => s.pcr)
+    .filter((v): v is number => typeof v === "number");
+  const maxStrikePcr = strikePcrs.length ? Math.max(...strikePcrs) : null;
+  const minStrikePcr = strikePcrs.length ? Math.min(...strikePcrs) : null;
+  const canHighlight =
+    maxStrikePcr !== null &&
+    minStrikePcr !== null &&
+    maxStrikePcr !== minStrikePcr;
+
+  // algo time window closed: strategy is ACTIVE but may only close/reduce positions
+  const sessionOut = active && live?.tradingWindowOpen === false;
+
   return (
     <section
       className={cn(
-        "rounded-2xl border bg-white dark:bg-neutral-950 overflow-hidden shadow-sm border-l-4",
-        active
-          ? "border-neutral-200 dark:border-neutral-800 border-l-emerald-500"
-          : "border-neutral-200 dark:border-neutral-800 border-l-neutral-400",
+        "rounded-2xl border overflow-hidden shadow-sm border-l-4",
+        sessionOut
+          ? "bg-amber-50/40 dark:bg-amber-500/5 border-neutral-200 dark:border-neutral-800 border-l-amber-500 shadow-lg shadow-amber-500/20 ring-1 ring-amber-400/40"
+          : active
+            ? "bg-white dark:bg-neutral-950 border-neutral-200 dark:border-neutral-800 border-l-emerald-500"
+            : "bg-white dark:bg-neutral-950 border-neutral-200 dark:border-neutral-800 border-l-neutral-400",
       )}
     >
       {/* HEADER */}
@@ -406,6 +423,13 @@ export default function StrategyCard({
       {/* LIVE */}
       <div className="p-4 pt-0 space-y-4">
         <SectionTitle tone="emerald">Live strategy</SectionTitle>
+        {sessionOut && live && (
+          <div className="rounded-xl border border-amber-300 bg-amber-50 dark:bg-amber-500/10 dark:border-amber-500/30 px-3 py-2 text-sm text-amber-700 dark:text-amber-300">
+            <b>Session out:</b> outside the algo time window (
+            {live.startTime ?? "-"} to {live.stopTime ?? "-"} IST). No new
+            trades are placed. Only closing or reducing positions is allowed.
+          </div>
+        )}
 
         {!live ? (
           <div className="rounded-xl border border-dashed border-neutral-300 dark:border-neutral-700 p-4 text-sm text-neutral-500">
@@ -729,7 +753,10 @@ export default function StrategyCard({
                         <tr>
                           <th className="px-3 py-2 text-right">Call OI</th>
                           <th className="px-3 py-2 text-left">Call</th>
+                          <th className="px-3 py-2 text-right">Call LTP</th>
                           <th className="px-3 py-2 text-center">Strike</th>
+                          <th className="px-3 py-2 text-center">PCR</th>
+                          <th className="px-3 py-2 text-right">Put LTP</th>
                           <th className="px-3 py-2 text-left">Put</th>
                           <th className="px-3 py-2 text-right">Put OI</th>
                         </tr>
@@ -742,6 +769,12 @@ export default function StrategyCard({
                               "border-t border-neutral-200 dark:border-neutral-800",
                               s.strike === live.pcrStrikes!.atmStrike &&
                                 "bg-amber-50 dark:bg-amber-500/10 font-semibold",
+                              canHighlight &&
+                                s.pcr === maxStrikePcr &&
+                                "bg-emerald-100 dark:bg-emerald-500/20",
+                              canHighlight &&
+                                s.pcr === minStrikePcr &&
+                                "bg-pink-100 dark:bg-pink-500/20",
                             )}
                           >
                             <td className="px-3 py-1.5 text-right text-rose-600 dark:text-rose-400">
@@ -750,8 +783,17 @@ export default function StrategyCard({
                             <td className="px-3 py-1.5 text-xs text-neutral-500">
                               {s.ce?.tradingSymbol ?? "-"}
                             </td>
+                            <td className="px-3 py-1.5 text-right">
+                              {n(s.ce?.ltp)}
+                            </td>
                             <td className="px-3 py-1.5 text-center font-bold">
                               {s.strike}
+                            </td>
+                            <td className="px-3 py-1.5 text-center">
+                              {s.pcr ?? "-"}
+                            </td>
+                            <td className="px-3 py-1.5 text-right">
+                              {n(s.pe?.ltp)}
                             </td>
                             <td className="px-3 py-1.5 text-xs text-neutral-500">
                               {s.pe?.tradingSymbol ?? "-"}
@@ -768,7 +810,12 @@ export default function StrategyCard({
                             {n(live.totalCallOi, 0)}
                           </td>
                           <td />
+                          <td />
                           <td className="px-3 py-2 text-center">Total</td>
+                          <td className="px-3 py-2 text-center">
+                            {live.pcr ?? "-"}
+                          </td>
+                          <td />
                           <td />
                           <td className="px-3 py-2 text-right">
                             {n(live.totalPutOi, 0)}

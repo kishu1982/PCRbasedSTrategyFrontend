@@ -1,7 +1,7 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  allowedDevOrigins: ["202.66.172.182", "43.242.224.240", "192.168.0.112"],
+  allowedDevOrigins: ["202.66.172.182", "43.242.224.240", "192.168.29.86"],
   /* config options here */
   cacheComponents: true,
   partialPrefetching: true,
