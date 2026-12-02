@@ -229,7 +229,7 @@ export default function StrategyCard({
   const TOP_N = 5;
   type StrikeRow = NonNullable<LiveStrategy["pcrStrikes"]>["strikes"][number];
   const atm = live?.pcrStrikes?.atmStrike ?? null;
-  const totalOi = (s: StrikeRow) => (s.ce?.oi ?? 0) + (s.pe?.oi ?? 0);
+  const totalOi = (s: StrikeRow) => Math.abs((s.ce?.oi ?? 0) - (s.pe?.oi ?? 0));
 
   const topStrikes = (live?.pcrStrikes?.strikes ?? [])
     .filter((s) => s.strike !== atm && totalOi(s) > 0)
@@ -237,11 +237,9 @@ export default function StrategyCard({
     .slice(0, TOP_N)
     .filter((s) => typeof s.pcr === "number");
 
-  const bullStrike = topStrikes.reduce<StrikeRow | null>(
-    (best, s) =>
-      best === null || (s.pcr as number) > (best.pcr as number) ? s : best,
-    null,
-  );
+  // green = the biggest-OI strike (within the top group) that is bullish (PCR > 1)
+  const bullStrike = topStrikes.find((s) => (s.pcr as number) > 1) ?? null;
+
   // pink = the biggest-OI strike (within the top group) that is bearish (PCR < 1)
   const bearPick = topStrikes.find((s) => (s.pcr as number) < 1) ?? null;
   // if only one strike qualifies, it can't be both highest and lowest: keep green
