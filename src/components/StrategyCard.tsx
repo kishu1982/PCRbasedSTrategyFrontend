@@ -222,16 +222,35 @@ export default function StrategyCard({
     totalPnl > 0 ? "emerald" : totalPnl < 0 ? "rose" : "neutral";
 
   // for reflecting higest and lowest pcr per strike in the table
-  // highest / lowest per-strike PCR among strikes that have one (for row highlighting)
-  const strikePcrs = (live?.pcrStrikes?.strikes ?? [])
-    .map((s) => s.pcr)
-    .filter((v): v is number => typeof v === "number");
-  const maxStrikePcr = strikePcrs.length ? Math.max(...strikePcrs) : null;
-  const minStrikePcr = strikePcrs.length ? Math.min(...strikePcrs) : null;
-  const canHighlight =
-    maxStrikePcr !== null &&
-    minStrikePcr !== null &&
-    maxStrikePcr !== minStrikePcr;
+  // row highlighting (ATM excluded):
+  // green = highest Put OI among the TOP_N highest-PCR strikes
+  // pink  = highest Call OI among the TOP_N lowest-PCR strikes
+  const TOP_N = 3;
+  type StrikeRow = NonNullable<LiveStrategy["pcrStrikes"]>["strikes"][number];
+  const atm = live?.pcrStrikes?.atmStrike ?? null;
+  const candidates = (live?.pcrStrikes?.strikes ?? []).filter(
+    (s) => typeof s.pcr === "number" && s.strike !== atm,
+  );
+  const byPcrDesc = [...candidates].sort(
+    (a, b) => (b.pcr as number) - (a.pcr as number),
+  );
+  const byPcrAsc = [...byPcrDesc].reverse();
+
+  const pickMax = (
+    rows: StrikeRow[],
+    get: (s: StrikeRow) => number | null | undefined,
+  ) =>
+    rows.reduce<StrikeRow | null>((best, s) => {
+      const v = get(s);
+      if (typeof v !== "number" || v <= 0) return best;
+      return best === null || v > (get(best) as number) ? s : best;
+    }, null);
+
+  const bullStrike = pickMax(byPcrDesc.slice(0, TOP_N), (s) => s.pe?.oi);
+  const bearPick = pickMax(byPcrAsc.slice(0, TOP_N), (s) => s.ce?.oi);
+  // if the same strike qualifies for both, keep the green one
+  const bearStrike =
+    bearPick && bearPick.strike !== bullStrike?.strike ? bearPick : null;
 
   // algo time window closed: strategy is ACTIVE but may only close/reduce positions
   const sessionOut = active && live?.tradingWindowOpen === false;
@@ -769,11 +788,9 @@ export default function StrategyCard({
                               "border-t border-neutral-200 dark:border-neutral-800",
                               s.strike === live.pcrStrikes!.atmStrike &&
                                 "bg-amber-50 dark:bg-amber-500/10 font-semibold",
-                              canHighlight &&
-                                s.pcr === maxStrikePcr &&
+                              bullStrike?.strike === s.strike &&
                                 "bg-emerald-100 dark:bg-emerald-500/20",
-                              canHighlight &&
-                                s.pcr === minStrikePcr &&
+                              bearStrike?.strike === s.strike &&
                                 "bg-pink-100 dark:bg-pink-500/20",
                             )}
                           >
