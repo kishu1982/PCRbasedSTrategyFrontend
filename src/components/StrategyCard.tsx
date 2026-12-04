@@ -203,6 +203,10 @@ export default function StrategyCard({
   const bull = config.pcrBullishStartLevel ?? 1.2;
   const bear = config.pcrBearishStartLevel ?? 0.8;
 
+  const chg = live?.useOiChange ?? config.useOiChange ?? false;
+  const dn = (v: number | null | undefined) =>
+    v == null ? "-" : `${v > 0 ? "+" : ""}${n(v, 0)}`; // signed, for change values
+
   // live direction -> colour + label
   const dir = live?.lots.direction;
   const dirTone: Tone =
@@ -281,6 +285,9 @@ export default function StrategyCard({
             {config.side}
           </Pill>
           <Pill tone="violet">{config.tradeInstrumentType}</Pill>
+          <Pill tone={config.useOiChange ? "amber" : "sky"}>
+            {config.useOiChange ? "OI change PCR" : "Total OI PCR"}
+          </Pill>
           {live && live.tradingWindowOpen !== undefined && (
             <Pill tone={live.tradingWindowOpen ? "emerald" : "amber"}>
               {live.tradingWindowOpen ? "Trading window open" : "Close-only"}
@@ -344,6 +351,11 @@ export default function StrategyCard({
                 tone="sky"
                 label="Timeframe"
                 value={`${config.timeframeMinutes} min`}
+              />
+              <Stat
+                tone="sky"
+                label="PCR Basis"
+                value={config.useOiChange ? "OI change (oi − poi)" : "Total OI"}
               />
             </div>
           </div>
@@ -465,7 +477,8 @@ export default function StrategyCard({
                       LABEL[dirTone],
                     )}
                   >
-                    PCR
+                    {/* PCR */}
+                    {chg ? "PCR (OI change)" : "PCR"}
                   </div>
                   <Pill tone={dirTone}>{dirLabel}</Pill>
                 </div>
@@ -491,13 +504,15 @@ export default function StrategyCard({
               <div className="grid grid-rows-2 gap-3">
                 <Stat
                   tone="rose"
-                  label="Call OI (resistance)"
-                  value={n(live.totalCallOi, 0)}
+                  label={
+                    chg ? "Call OI change (resistance)" : "Call OI (resistance)"
+                  }
+                  value={chg ? dn(live.totalCallOi) : n(live.totalCallOi, 0)}
                 />
                 <Stat
                   tone="emerald"
-                  label="Put OI (support)"
-                  value={n(live.totalPutOi, 0)}
+                  label={chg ? "Put OI change (support)" : "Put OI (support)"}
+                  value={chg ? dn(live.totalPutOi) : n(live.totalPutOi, 0)}
                 />
               </div>
 
@@ -750,6 +765,9 @@ export default function StrategyCard({
                       ? `±${live.pcrStrikes.strikesAroundAtm} around ATM`
                       : "All strikes"}
                   </Pill>
+                  <Pill tone="violet">
+                    {chg ? "OI change (oi − poi)" : "Total OI"}
+                  </Pill>
                   <Pill tone="amber">
                     ATM {live.pcrStrikes.atmStrike ?? "-"}
                   </Pill>
@@ -764,14 +782,18 @@ export default function StrategyCard({
                     <table className="w-full text-sm">
                       <thead className="bg-sky-50 dark:bg-sky-500/10 text-xs uppercase text-sky-600 dark:text-sky-400">
                         <tr>
-                          <th className="px-3 py-2 text-right">Call OI</th>
+                          <th className="px-3 py-2 text-right">
+                            Call {chg ? "ΔOI" : "OI"}
+                          </th>
                           <th className="px-3 py-2 text-left">Call</th>
                           <th className="px-3 py-2 text-right">Call LTP</th>
                           <th className="px-3 py-2 text-center">Strike</th>
                           <th className="px-3 py-2 text-center">PCR</th>
                           <th className="px-3 py-2 text-right">Put LTP</th>
                           <th className="px-3 py-2 text-left">Put</th>
-                          <th className="px-3 py-2 text-right">Put OI</th>
+                          <th className="px-3 py-2 text-right">
+                            Put {chg ? "ΔOI" : "OI"}
+                          </th>
                         </tr>
                       </thead>
                       <tbody>
@@ -789,7 +811,12 @@ export default function StrategyCard({
                             )}
                           >
                             <td className="px-3 py-1.5 text-right text-rose-600 dark:text-rose-400">
-                              {n(s.ce?.oi, 0)}
+                              {chg ? dn(s.ce?.oi) : n(s.ce?.oi, 0)}
+                              {chg && (
+                                <div className="text-[10px] text-neutral-500">
+                                  {n(s.ce?.totalOi, 0)} / {n(s.ce?.poi, 0)}
+                                </div>
+                              )}
                             </td>
                             <td className="px-3 py-1.5 text-xs text-neutral-500">
                               {s.ce?.tradingSymbol ?? "-"}
@@ -810,7 +837,12 @@ export default function StrategyCard({
                               {s.pe?.tradingSymbol ?? "-"}
                             </td>
                             <td className="px-3 py-1.5 text-right text-emerald-600 dark:text-emerald-400">
-                              {n(s.pe?.oi, 0)}
+                              {chg ? dn(s.pe?.oi) : n(s.pe?.oi, 0)}
+                              {chg && (
+                                <div className="text-[10px] text-neutral-500">
+                                  {n(s.pe?.totalOi, 0)} / {n(s.pe?.poi, 0)}
+                                </div>
+                              )}
                             </td>
                           </tr>
                         ))}
@@ -818,7 +850,9 @@ export default function StrategyCard({
                       <tfoot className="border-t-2 border-neutral-300 dark:border-neutral-700 font-bold">
                         <tr>
                           <td className="px-3 py-2 text-right">
-                            {n(live.totalCallOi, 0)}
+                            {chg
+                              ? dn(live.totalCallOi)
+                              : n(live.totalCallOi, 0)}
                           </td>
                           <td />
                           <td />
@@ -829,7 +863,7 @@ export default function StrategyCard({
                           <td />
                           <td />
                           <td className="px-3 py-2 text-right">
-                            {n(live.totalPutOi, 0)}
+                            {chg ? dn(live.totalPutOi) : n(live.totalPutOi, 0)}
                           </td>
                         </tr>
                       </tfoot>

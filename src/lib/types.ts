@@ -26,6 +26,7 @@ export interface ConfigInput {
   startTime?: string; // 'HH:MM:SS' IST
   stopTime?: string; // 'HH:MM:SS' IST
   productType?: string;
+  useOiChange?: boolean; // true = PCR from (oi - poi), false/undefined = total OI
 }
 
 export interface PcrConfig extends ConfigInput {
@@ -65,6 +66,7 @@ export interface LiveStrategy {
   totalCallOi: number;
   totalPutOi: number;
   pcr: number;
+  useOiChange?: boolean;
   pcrBullishStartLevel: number;
   pcrBearishStartLevel: number;
   // pcrStep: number;
@@ -110,13 +112,17 @@ export interface LiveStrategy {
       ce: {
         tradingSymbol: string;
         token: string;
-        oi: number | null;
+        oi: number | null; // value used for PCR (net, or oi - poi)
+        totalOi?: number | null; // raw oi
+        poi?: number | null; // previous-day closing oi
         ltp?: number | null;
       } | null;
       pe: {
         tradingSymbol: string;
         token: string;
-        oi: number | null;
+        oi: number | null; // value used for PCR (net, or oi - poi)
+        totalOi?: number | null; // raw oi
+        poi?: number | null; // previous-day closing oi
         ltp?: number | null;
       } | null;
     }[];

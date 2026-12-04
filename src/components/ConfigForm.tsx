@@ -29,6 +29,7 @@ const DEFAULTS: ConfigInput = {
   maxTradesPerSide: 5,
   startTime: "09:15:30",
   stopTime: "15:00:00",
+  useOiChange: false,
   side: "BUY",
   underlyingExchange: "NSE",
   underlyingToken: "26000",
@@ -133,6 +134,7 @@ export default function ConfigForm({
       maxTradesPerSide: 5,
       startTime: "00:00:00",
       stopTime: "23:59:59",
+      useOiChange: false,
     };
     KEYS.forEach((k) => {
       if ((initial as any)[k] !== undefined) o[k] = (initial as any)[k];
@@ -387,6 +389,16 @@ export default function ConfigForm({
               value={f.strikesAroundAtm}
               onChange={(e) => set("strikesAroundAtm", Number(e.target.value))}
             />
+          </Field>
+          <Field label="PCR Basis">
+            <select
+              className={inputCls}
+              value={f.useOiChange ? "CHANGE" : "NET"}
+              onChange={(e) => set("useOiChange", e.target.value === "CHANGE")}
+            >
+              <option value="NET">Total OI (net)</option>
+              <option value="CHANGE">OI change (oi − poi)</option>
+            </select>
           </Field>
           <Field label="Max Trades Per Side">
             <input
