@@ -352,11 +352,15 @@ export default function StrategyCard({
                 label="Timeframe"
                 value={`${config.timeframeMinutes} min`}
               />
-              <Stat
-                tone="sky"
-                label="PCR Basis"
-                value={config.useOiChange ? "OI change (oi − poi)" : "Total OI"}
-              />
+              <div className="col-span-2">
+                <Stat
+                  tone="sky"
+                  label="PCR Basis"
+                  value={
+                    config.useOiChange ? "OI change (oi − poi)" : "Total OI"
+                  }
+                />
+              </div>
             </div>
           </div>
 
