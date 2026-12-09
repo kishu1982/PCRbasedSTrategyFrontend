@@ -30,6 +30,7 @@ const DEFAULTS: ConfigInput = {
   startTime: "09:15:30",
   stopTime: "15:00:00",
   useOiChange: false,
+  priceLevel: 0,
   side: "BUY",
   underlyingExchange: "NSE",
   underlyingToken: "26000",
@@ -135,6 +136,7 @@ export default function ConfigForm({
       startTime: "00:00:00",
       stopTime: "23:59:59",
       useOiChange: false,
+      priceLevel: 0,
     };
     KEYS.forEach((k) => {
       if ((initial as any)[k] !== undefined) o[k] = (initial as any)[k];
@@ -183,6 +185,12 @@ export default function ConfigForm({
       (f.maxTradesPerSide ?? 5) < 1
     ) {
       setError("Max trades per side must be a whole number of at least 1");
+      return;
+    }
+
+    // price level check
+    if (!Number.isFinite(f.priceLevel ?? 0) || (f.priceLevel ?? 0) < 0) {
+      setError("Price level must be 0 (off) or a positive number");
       return;
     }
 
@@ -428,6 +436,16 @@ export default function ConfigForm({
               value={f.stopTime ?? ""}
               onChange={(e) => set("stopTime", toHms(e.target.value))}
               required
+            />
+          </Field>
+          <Field label="Price Level (0 = off)">
+            <input
+              type="number"
+              min={0}
+              step="any"
+              className={inputCls}
+              value={f.priceLevel ?? 0}
+              onChange={(e) => set("priceLevel", Number(e.target.value))}
             />
           </Field>
 

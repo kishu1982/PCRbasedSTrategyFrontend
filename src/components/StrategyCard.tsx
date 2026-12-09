@@ -253,6 +253,10 @@ export default function StrategyCard({
   // algo time window closed: strategy is ACTIVE but may only close/reduce positions
   const sessionOut = active && live?.tradingWindowOpen === false;
 
+  // price-level gate: only active when a level is set; blocks NEW trades only
+  const priceLevel = live?.priceLevel ?? config.priceLevel ?? 0;
+  const priceBlocked = active && priceLevel > 0 && live?.priceOk === false;
+
   return (
     <section
       className={cn(
@@ -291,6 +295,14 @@ export default function StrategyCard({
           {live && live.tradingWindowOpen !== undefined && (
             <Pill tone={live.tradingWindowOpen ? "emerald" : "amber"}>
               {live.tradingWindowOpen ? "Trading window open" : "Close-only"}
+            </Pill>
+          )}
+          {/* price level pill */}
+          {live && priceLevel > 0 && (
+            <Pill tone={live.priceOk === false ? "amber" : "emerald"}>
+              {live.priceOk === false
+                ? `Price gate blocked (${priceLevel})`
+                : `Price gate OK (${priceLevel})`}
             </Pill>
           )}
         </div>
@@ -441,6 +453,13 @@ export default function StrategyCard({
                 label="Stop (IST)"
                 value={config.stopTime ?? "-"}
               />
+              <div className="col-span-2">
+                <Stat
+                  tone="indigo"
+                  label="Price level (underlying)"
+                  value={priceLevel > 0 ? priceLevel : "Off"}
+                />
+              </div>
             </div>
           </div>
         </div>
@@ -457,6 +476,16 @@ export default function StrategyCard({
             <b>Session out:</b> outside the algo time window (
             {live.startTime ?? "-"} to {live.stopTime ?? "-"} IST). No new
             trades are placed. Only closing or reducing positions is allowed.
+          </div>
+        )}
+
+        {/* price block  */}
+        {priceBlocked && live && (
+          <div className="rounded-xl border border-amber-300 bg-amber-50 dark:bg-amber-500/10 dark:border-amber-500/30 px-3 py-2 text-sm text-amber-700 dark:text-amber-300">
+            <b>Price gate:</b> underlying {n(live.underlying?.ltp)} is not{" "}
+            {live.lots.direction === "ABOVE" ? "above" : "below"} the price
+            level {priceLevel}. No new trades are placed. Only closing or
+            reducing positions is allowed.
           </div>
         )}
 
@@ -782,6 +811,9 @@ export default function StrategyCard({
                   </Pill>
                   <Pill tone="emerald">{live.pcrStrikes.callCount} calls</Pill>
                   <Pill tone="rose">{live.pcrStrikes.putCount} puts</Pill>
+                  {(live.feed.excluded ?? 0) > 0 && (
+                    <Pill tone="amber">{live.feed.excluded} excluded</Pill>
+                  )}
                 </div>
 
                 {/* <div className="overflow-x-auto rounded-xl border border-neutral-200 

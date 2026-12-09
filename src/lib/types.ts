@@ -27,6 +27,7 @@ export interface ConfigInput {
   stopTime?: string; // 'HH:MM:SS' IST
   productType?: string;
   useOiChange?: boolean; // true = PCR from (oi - poi), false/undefined = total OI
+  priceLevel?: number; // 0 / empty = price filter off
 }
 
 export interface PcrConfig extends ConfigInput {
@@ -76,6 +77,8 @@ export interface LiveStrategy {
   startTime?: string | null;
   stopTime?: string | null;
   tradingWindowOpen?: boolean;
+  priceLevel?: number; // 0 = off
+  priceOk?: boolean; // false = price gate is blocking new trades
   lots: {
     direction: string;
     pcrLots: number;
@@ -137,6 +140,8 @@ export interface LiveStrategy {
     pcr: number;
     targetLots: number;
     heldLots: number;
+    priceLevel?: number;
+    priceOk?: boolean;
     status: string;
     plan?: {
       tradingSymbol: string;
