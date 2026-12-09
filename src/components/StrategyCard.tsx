@@ -585,6 +585,11 @@ export default function StrategyCard({
                     style={{ width: `${cov}%` }}
                   />
                 </div>
+                {(live.feed.excluded ?? 0) > 0 && (
+                  <div className="mt-1 text-[10px] text-amber-600 dark:text-amber-400">
+                    {live.feed.excluded} contracts excluded (no OI data)
+                  </div>
+                )}
               </div>
             </div>
 
