@@ -28,6 +28,8 @@ export interface ConfigInput {
   productType?: string;
   useOiChange?: boolean; // true = PCR from (oi - poi), false/undefined = total OI
   priceLevel?: number; // 0 / empty = price filter off
+  exitOppositeEnabled?: boolean; // true = exit opposite-trend positions when price sustains across priceLevel
+  exitSustainMinutes?: number; // default 3
 }
 
 export interface PcrConfig extends ConfigInput {
@@ -140,6 +142,8 @@ export interface LiveStrategy {
     pcr: number;
     targetLots: number;
     heldLots: number;
+    trendExit?: boolean; // true = written by the trend-exit service
+    trend?: "BULLISH" | "BEARISH"; // which side was exited
     priceLevel?: number;
     priceOk?: boolean;
     status: string;

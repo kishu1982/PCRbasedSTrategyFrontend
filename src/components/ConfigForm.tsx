@@ -31,6 +31,8 @@ const DEFAULTS: ConfigInput = {
   stopTime: "15:00:00",
   useOiChange: false,
   priceLevel: 0,
+  exitOppositeEnabled: false,
+  exitSustainMinutes: 3,
   side: "BUY",
   underlyingExchange: "NSE",
   underlyingToken: "26000",
@@ -137,6 +139,8 @@ export default function ConfigForm({
       stopTime: "23:59:59",
       useOiChange: false,
       priceLevel: 0,
+      exitOppositeEnabled: false,
+      exitSustainMinutes: 3,
     };
     KEYS.forEach((k) => {
       if ((initial as any)[k] !== undefined) o[k] = (initial as any)[k];
@@ -192,6 +196,18 @@ export default function ConfigForm({
     if (!Number.isFinite(f.priceLevel ?? 0) || (f.priceLevel ?? 0) < 0) {
       setError("Price level must be 0 (off) or a positive number");
       return;
+    }
+
+    // exit-opposite-trend check
+    if (f.exitOppositeEnabled) {
+      if (!((f.priceLevel ?? 0) > 0)) {
+        setError("Exit opposite trend needs a Price Level greater than 0");
+        return;
+      }
+      if (!(Number(f.exitSustainMinutes) > 0)) {
+        setError("Sustain time must be greater than 0 minutes");
+        return;
+      }
     }
 
     // timer check
@@ -446,6 +462,31 @@ export default function ConfigForm({
               className={inputCls}
               value={f.priceLevel ?? 0}
               onChange={(e) => set("priceLevel", Number(e.target.value))}
+            />
+          </Field>
+          <Field label="Exit Opposite Trend">
+            <select
+              className={inputCls}
+              value={f.exitOppositeEnabled ? "ON" : "OFF"}
+              onChange={(e) =>
+                set("exitOppositeEnabled", e.target.value === "ON")
+              }
+            >
+              <option value="OFF">Disabled</option>
+              <option value="ON">Enabled</option>
+            </select>
+          </Field>
+          <Field label="Sustain Time (min)">
+            <input
+              type="number"
+              min={0.1}
+              step="any"
+              className={inputCls}
+              disabled={!f.exitOppositeEnabled}
+              value={f.exitSustainMinutes ?? 3}
+              onChange={(e) =>
+                set("exitSustainMinutes", Number(e.target.value))
+              }
             />
           </Field>
 

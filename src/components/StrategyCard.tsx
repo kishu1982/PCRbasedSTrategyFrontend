@@ -257,6 +257,10 @@ export default function StrategyCard({
   const priceLevel = live?.priceLevel ?? config.priceLevel ?? 0;
   const priceBlocked = active && priceLevel > 0 && live?.priceOk === false;
 
+  // exit-opposite-trend: only effective when enabled AND a price level is set
+  const exitOn = config.exitOppositeEnabled === true && priceLevel > 0;
+  const sustainMin = config.exitSustainMinutes ?? 3;
+
   return (
     <section
       className={cn(
@@ -303,6 +307,12 @@ export default function StrategyCard({
               {live.priceOk === false
                 ? `Price gate blocked (${priceLevel})`
                 : `Price gate OK (${priceLevel})`}
+            </Pill>
+          )}
+          {/* trend exit pill  */}
+          {exitOn && (
+            <Pill tone="indigo">
+              Trend exit: {sustainMin} min @ {priceLevel}
             </Pill>
           )}
         </div>
@@ -460,6 +470,22 @@ export default function StrategyCard({
                   value={priceLevel > 0 ? priceLevel : "Off"}
                 />
               </div>
+              <Stat
+                tone={exitOn ? "emerald" : "neutral"}
+                label="Exit opposite trend"
+                value={
+                  config.exitOppositeEnabled
+                    ? priceLevel > 0
+                      ? "On"
+                      : "On (needs price level)"
+                    : "Off"
+                }
+              />
+              <Stat
+                tone="indigo"
+                label="Sustain time"
+                value={`${sustainMin} min`}
+              />
             </div>
           </div>
         </div>
@@ -715,10 +741,17 @@ export default function StrategyCard({
                     {live.lastExecution.status}
                   </Pill>
                   <span>
-                    {new Date(live.lastExecution.at).toLocaleString("en-IN")} ·
-                    PCR {live.lastExecution.pcr} · held{" "}
-                    {live.lastExecution.heldLots}/
-                    {live.lastExecution.targetLots} lots
+                    {new Date(live.lastExecution.at).toLocaleString("en-IN")}
+                    {live.lastExecution.trendExit ? (
+                      <> · Trend exit ({live.lastExecution.trend})</>
+                    ) : (
+                      <>
+                        {" "}
+                        · PCR {live.lastExecution.pcr} · held{" "}
+                        {live.lastExecution.heldLots}/
+                        {live.lastExecution.targetLots} lots
+                      </>
+                    )}
                   </span>
                 </div>
 
