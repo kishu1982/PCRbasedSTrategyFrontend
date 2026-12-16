@@ -199,15 +199,21 @@ export default function ConfigForm({
     }
 
     // exit-opposite-trend check
-    if (f.exitOppositeEnabled) {
-      if (!((f.priceLevel ?? 0) > 0)) {
-        setError("Exit opposite trend needs a Price Level greater than 0");
-        return;
-      }
-      if (!(Number(f.exitSustainMinutes) > 0)) {
-        setError("Sustain time must be greater than 0 minutes");
-        return;
-      }
+    // if (f.exitOppositeEnabled) {
+    //   if (!((f.priceLevel ?? 0) > 0)) {
+    //     setError("Exit opposite trend needs a Price Level greater than 0");
+    //     return;
+    //   }
+    //   if (!(Number(f.exitSustainMinutes) > 0)) {
+    //     setError("Sustain time must be greater than 0 minutes");
+    //     return;
+    //   }
+    // }
+
+    // exit-opposite-trend check (price level 0 is allowed: backend just won't act)
+    if (f.exitOppositeEnabled && !(Number(f.exitSustainMinutes) > 0)) {
+      setError("Sustain time must be greater than 0 minutes");
+      return;
     }
 
     // timer check
