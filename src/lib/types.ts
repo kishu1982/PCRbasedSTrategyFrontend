@@ -30,6 +30,9 @@ export interface ConfigInput {
   priceLevel?: number; // 0 / empty = price filter off
   exitOppositeEnabled?: boolean; // true = exit opposite-trend positions when price sustains across priceLevel
   exitSustainMinutes?: number; // default 3
+  enablePartialBookingLogic?: boolean; // default false
+  farPercentage?: number; // percent, default 0.16
+  lockMaxQuantityPercent?: number; // percent of maxTradesPerSide, default 50
 }
 
 export interface PcrConfig extends ConfigInput {
@@ -81,6 +84,15 @@ export interface LiveStrategy {
   tradingWindowOpen?: boolean;
   priceLevel?: number; // 0 = off
   priceOk?: boolean; // false = price gate is blocking new trades
+  partialBooking?: {
+    enabled: boolean;
+    farPercentage: number;
+    lockMaxQuantityPercent: number;
+    locked: boolean;
+    trend: "BULLISH" | "BEARISH" | null;
+    lockedMaxTrades: number | null;
+    lockedAt: string | null;
+  };
   lots: {
     direction: string;
     pcrLots: number;

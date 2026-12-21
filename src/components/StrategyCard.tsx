@@ -261,6 +261,25 @@ export default function StrategyCard({
   const exitOn = config.exitOppositeEnabled === true && priceLevel > 0;
   const sustainMin = config.exitSustainMinutes ?? 3;
 
+  // partial booking
+  const partialOn = config.enablePartialBookingLogic === true;
+  const farPct = config.farPercentage ?? 0.16;
+  const lockPct = config.lockMaxQuantityPercent ?? 50;
+  const maxTrades = config.maxTradesPerSide ?? 5;
+  const lock = live?.partialBooking?.locked ? live.partialBooking : null;
+  // same rule as the backend: PCR >= 1 means the target trade is bullish
+  const lockApplies =
+    !!lock &&
+    live?.pcr != null &&
+    lock.trend === (live.pcr >= 1 ? "BULLISH" : "BEARISH");
+  const effectiveLots =
+    live && lockApplies
+      ? Math.min(
+          live.lots.targetLots,
+          (lock!.lockedMaxTrades ?? 0) * live.lots.lotsPerTrade,
+        )
+      : live?.lots.targetLots;
+
   return (
     <section
       className={cn(
@@ -313,6 +332,12 @@ export default function StrategyCard({
           {exitOn && (
             <Pill tone="indigo">
               Trend exit: {sustainMin} min @ {priceLevel}
+            </Pill>
+          )}
+          {/* lock pill   */}
+          {lock && (
+            <Pill tone="amber">
+              Partial lock: {lock.trend} max {lock.lockedMaxTrades}
             </Pill>
           )}
         </div>
@@ -486,6 +511,23 @@ export default function StrategyCard({
                 label="Sustain time"
                 value={`${sustainMin} min`}
               />
+              <div className="col-span-2">
+                <Stat
+                  tone={partialOn ? "emerald" : "neutral"}
+                  label="Partial booking"
+                  value={
+                    !partialOn
+                      ? "Off"
+                      : !(priceLevel > 0)
+                        ? "On (needs price level)"
+                        : maxTrades <= 1
+                          ? "On (needs max trades above 1)"
+                          : "On"
+                  }
+                />
+              </div>
+              <Stat tone="indigo" label="Far %" value={`${farPct}%`} />
+              <Stat tone="indigo" label="Lock to %" value={`${lockPct}%`} />
             </div>
           </div>
         </div>
@@ -512,6 +554,18 @@ export default function StrategyCard({
             {live.lots.direction === "ABOVE" ? "above" : "below"} the price
             level {priceLevel}. No new trades are placed. Only closing or
             reducing positions is allowed.
+          </div>
+        )}
+
+        {/* lock banner */}
+        {lock && (
+          <div className="rounded-xl border border-amber-300 bg-amber-50 dark:bg-amber-500/10 dark:border-amber-500/30 px-3 py-2 text-sm text-amber-700 dark:text-amber-300">
+            <b>Partial booking lock:</b> {lock.trend} side limited to{" "}
+            {lock.lockedMaxTrades} of {maxTrades} trades
+            {lock.lockedAt &&
+              ` since ${new Date(lock.lockedAt).toLocaleTimeString("en-IN")}`}
+            . It unlocks when the price returns to {priceLevel} or those
+            positions are closed.
           </div>
         )}
 
@@ -550,6 +604,12 @@ export default function StrategyCard({
                 <div className="mt-2 text-xl text-purple-800 dark:text-neutral-400">
                   Lots: <b>{live.lots.pcrLots}</b> × {live.lots.lotsPerTrade} ={" "}
                   <b>{live.lots.targetLots}</b> Target lots
+                  {lockApplies &&
+                    (effectiveLots ?? 0) < live.lots.targetLots && (
+                      <span className="ml-2 align-middle">
+                        <Pill tone="amber">Locked to {effectiveLots} lots</Pill>
+                      </span>
+                    )}
                   {live.lots.capped && (
                     <span className="ml-2 align-middle">
                       <Pill tone="amber">

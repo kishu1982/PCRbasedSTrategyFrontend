@@ -33,6 +33,9 @@ const DEFAULTS: ConfigInput = {
   priceLevel: 0,
   exitOppositeEnabled: false,
   exitSustainMinutes: 3,
+  enablePartialBookingLogic: false,
+  farPercentage: 0.16,
+  lockMaxQuantityPercent: 50,
   side: "BUY",
   underlyingExchange: "NSE",
   underlyingToken: "26000",
@@ -141,6 +144,9 @@ export default function ConfigForm({
       priceLevel: 0,
       exitOppositeEnabled: false,
       exitSustainMinutes: 3,
+      enablePartialBookingLogic: false,
+      farPercentage: 0.16,
+      lockMaxQuantityPercent: 50,
     };
     KEYS.forEach((k) => {
       if ((initial as any)[k] !== undefined) o[k] = (initial as any)[k];
@@ -213,6 +219,17 @@ export default function ConfigForm({
     // exit-opposite-trend check (price level 0 is allowed: backend just won't act)
     if (f.exitOppositeEnabled && !(Number(f.exitSustainMinutes) > 0)) {
       setError("Sustain time must be greater than 0 minutes");
+      return;
+    }
+
+    // partial booking check
+    if (!((f.farPercentage ?? 0.16) > 0)) {
+      setError("Far percentage must be greater than 0");
+      return;
+    }
+    const lockPct = f.lockMaxQuantityPercent ?? 50;
+    if (!(lockPct >= 1 && lockPct <= 100)) {
+      setError("Lock max quantity must be between 1 and 100 percent");
       return;
     }
 
@@ -492,6 +509,44 @@ export default function ConfigForm({
               value={f.exitSustainMinutes ?? 3}
               onChange={(e) =>
                 set("exitSustainMinutes", Number(e.target.value))
+              }
+            />
+          </Field>
+
+          <Field label="Partial Booking">
+            <select
+              className={inputCls}
+              value={f.enablePartialBookingLogic ? "ON" : "OFF"}
+              onChange={(e) =>
+                set("enablePartialBookingLogic", e.target.value === "ON")
+              }
+            >
+              <option value="OFF">Disabled</option>
+              <option value="ON">Enabled</option>
+            </select>
+          </Field>
+          <Field label="Far Percentage (%)">
+            <input
+              type="number"
+              min={0.01}
+              step="any"
+              className={inputCls}
+              disabled={!f.enablePartialBookingLogic}
+              value={f.farPercentage ?? 0.16}
+              onChange={(e) => set("farPercentage", Number(e.target.value))}
+            />
+          </Field>
+          <Field label="Lock Max Quantity (%)">
+            <input
+              type="number"
+              min={1}
+              max={100}
+              step="any"
+              className={inputCls}
+              disabled={!f.enablePartialBookingLogic}
+              value={f.lockMaxQuantityPercent ?? 50}
+              onChange={(e) =>
+                set("lockMaxQuantityPercent", Number(e.target.value))
               }
             />
           </Field>
