@@ -369,78 +369,79 @@ export default function StrategyCard({
         <SectionTitle tone="indigo">Configuration</SectionTitle>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
-          {/* PCR source */}
-          <div className="rounded-xl bg-sky-50/50 dark:bg-sky-500/5 border border-sky-100 dark:border-sky-500/10 p-3 space-y-2">
-            <div className="text-[11px] font-bold uppercase tracking-wider text-sky-600 dark:text-sky-400">
-              PCR source
-            </div>
-            <div className="grid grid-cols-2 gap-2">
-              <Stat
-                tone="sky"
-                label="PCR Exchange"
-                value={config.pcrExchange}
-              />
-              <Stat
-                tone="sky"
-                label="Underlying"
-                value={`${config.underlyingExchange}:${config.underlyingToken}`}
-              />
-              <Stat
-                tone="sky"
-                label="Strikes Around ATM"
-                value={
-                  config.strikesAroundAtm
-                    ? `±${config.strikesAroundAtm} (${config.strikesAroundAtm * 2 + 1} strikes)`
-                    : "All strikes"
-                }
-              />
-              <Stat
-                tone="sky"
-                label="Timeframe"
-                value={`${config.timeframeMinutes} min`}
-              />
-              <div className="col-span-2">
+          {/* COLUMN 1: PCR source + Trade stacked */}
+          <div className="space-y-3">
+            <div className="rounded-xl bg-sky-50/50 dark:bg-sky-500/5 border border-sky-100 dark:border-sky-500/10 p-3 space-y-2">
+              <div className="text-[11px] font-bold uppercase tracking-wider text-sky-600 dark:text-sky-400">
+                PCR source
+              </div>
+              <div className="grid grid-cols-2 gap-2">
                 <Stat
                   tone="sky"
-                  label="PCR Basis"
+                  label="PCR Exchange"
+                  value={config.pcrExchange}
+                />
+                <Stat
+                  tone="sky"
+                  label="Underlying"
+                  value={`${config.underlyingExchange}:${config.underlyingToken}`}
+                />
+                <Stat
+                  tone="sky"
+                  label="Strikes Around ATM"
                   value={
-                    config.useOiChange ? "OI change (oi − poi)" : "Total OI"
+                    config.strikesAroundAtm
+                      ? `±${config.strikesAroundAtm} (${config.strikesAroundAtm * 2 + 1} strikes)`
+                      : "All strikes"
                   }
+                />
+                <Stat
+                  tone="sky"
+                  label="Timeframe"
+                  value={`${config.timeframeMinutes} min`}
+                />
+                <div className="col-span-2">
+                  <Stat
+                    tone="sky"
+                    label="PCR Basis"
+                    value={
+                      config.useOiChange ? "OI change (oi − poi)" : "Total OI"
+                    }
+                  />
+                </div>
+              </div>
+            </div>
+
+            <div className="rounded-xl bg-violet-50/50 dark:bg-violet-500/5 border border-violet-100 dark:border-violet-500/10 p-3 space-y-2">
+              <div className="text-[11px] font-bold uppercase tracking-wider text-violet-600 dark:text-violet-400">
+                Trade
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                <Stat
+                  tone="violet"
+                  label="Trade Exchange"
+                  value={config.tradeExchange}
+                />
+                <Stat
+                  tone="violet"
+                  label="Trade Contract"
+                  value={config.tradeContractName}
+                />
+                <Stat
+                  tone="violet"
+                  label="Trade Expiry"
+                  value={config.tradeExpiry}
+                />
+                <Stat
+                  tone="violet"
+                  label="Product"
+                  value={config.productType ?? "-"}
                 />
               </div>
             </div>
           </div>
 
-          {/* Trade */}
-          <div className="rounded-xl bg-violet-50/50 dark:bg-violet-500/5 border border-violet-100 dark:border-violet-500/10 p-3 space-y-2">
-            <div className="text-[11px] font-bold uppercase tracking-wider text-violet-600 dark:text-violet-400">
-              Trade
-            </div>
-            <div className="grid grid-cols-2 gap-2">
-              <Stat
-                tone="violet"
-                label="Trade Exchange"
-                value={config.tradeExchange}
-              />
-              <Stat
-                tone="violet"
-                label="Trade Contract"
-                value={config.tradeContractName}
-              />
-              <Stat
-                tone="violet"
-                label="Trade Expiry"
-                value={config.tradeExpiry}
-              />
-              <Stat
-                tone="violet"
-                label="Product"
-                value={config.productType ?? "-"}
-              />
-            </div>
-          </div>
-
-          {/* Entry levels + sizing */}
+          {/* COLUMN 2: Entry levels + sizing */}
           <div className="rounded-xl bg-amber-50/50 dark:bg-amber-500/5 border border-amber-100 dark:border-amber-500/10 p-3 space-y-2">
             <div className="text-[11px] font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">
               Entry levels & sizing
@@ -488,6 +489,15 @@ export default function StrategyCard({
                 label="Stop (IST)"
                 value={config.stopTime ?? "-"}
               />
+            </div>
+          </div>
+
+          {/* COLUMN 3: Price level, trend exit, partial booking */}
+          <div className="rounded-xl bg-indigo-50/50 dark:bg-indigo-500/5 border border-indigo-100 dark:border-indigo-500/10 p-3 space-y-2">
+            <div className="text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
+              Price level & exits
+            </div>
+            <div className="grid grid-cols-2 gap-2">
               <div className="col-span-2">
                 <Stat
                   tone="indigo"
@@ -531,9 +541,6 @@ export default function StrategyCard({
             </div>
           </div>
         </div>
-        <p className="text-[11px] text-neutral-500">
-          Updated {new Date(config.updatedAt).toLocaleString("en-IN")}
-        </p>
       </div>
 
       {/* LIVE */}
