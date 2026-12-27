@@ -2,6 +2,7 @@ import { LiveStrategy, PcrConfig } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { useState } from "react";
 import { ChevronDown } from "lucide-react";
+import OiBarChart from "@/components/OiBarChart"; // for bar chart of OI per strike
 
 const n = (v: number | undefined | null, d = 2) =>
   v === undefined || v === null
@@ -233,7 +234,9 @@ export default function StrategyCard({
   const TOP_N = 5;
   type StrikeRow = NonNullable<LiveStrategy["pcrStrikes"]>["strikes"][number];
   const atm = live?.pcrStrikes?.atmStrike ?? null;
-  const totalOi = (s: StrikeRow) => Math.abs((s.ce?.oi ?? 0) - (s.pe?.oi ?? 0));
+  // const totalOi = (s: StrikeRow) => Math.abs((s.ce?.oi ?? 0) - (s.pe?.oi ?? 0));
+  const totalOi = (s: StrikeRow) =>
+    Math.abs(s.ce?.oi ?? 0) + Math.abs(s.pe?.oi ?? 0);
 
   const topStrikes = (live?.pcrStrikes?.strikes ?? [])
     .filter((s) => s.strike !== atm && totalOi(s) > 0)
@@ -1012,6 +1015,10 @@ export default function StrategyCard({
                   </div>
                 )}
               </div>
+            )}
+            {/* bar chart  component called*/}
+            {live.pcrStrikes && (
+              <OiBarChart data={live.pcrStrikes} useOiChange={chg} />
             )}
             <p className="text-xs text-neutral-500">
               Live updated: {new Date(live.updatedAt).toLocaleString("en-IN")}
