@@ -226,32 +226,38 @@ export default function StrategyCard({
   const pnlTone: Tone =
     totalPnl > 0 ? "emerald" : totalPnl < 0 ? "rose" : "neutral";
 
-  // for reflecting higest and lowest pcr per strike in the table
-
-  // row highlighting (ATM excluded), total OI first, then PCR:
-  // 1) rank strikes by Call OI + Put OI and keep the TOP_N
-  // 2) among those, highest PCR = green, lowest PCR = pink
-  const TOP_N = 5;
-  type StrikeRow = NonNullable<LiveStrategy["pcrStrikes"]>["strikes"][number];
+  // table highlighting: max Call OI and max Put OI, each found separately
   const atm = live?.pcrStrikes?.atmStrike ?? null;
-  // const totalOi = (s: StrikeRow) => Math.abs((s.ce?.oi ?? 0) - (s.pe?.oi ?? 0));
-  const totalOi = (s: StrikeRow) =>
-    Math.abs(s.ce?.oi ?? 0) + Math.abs(s.pe?.oi ?? 0);
 
-  const topStrikes = (live?.pcrStrikes?.strikes ?? [])
-    .filter((s) => s.strike !== atm && totalOi(s) > 0)
-    .sort((a, b) => totalOi(b) - totalOi(a))
-    .slice(0, TOP_N)
-    .filter((s) => typeof s.pcr === "number");
+  const maxOiStrike = (side: "ce" | "pe") => {
+    let strike: number | null = null;
+    let max = 0;
+    for (const s of live?.pcrStrikes?.strikes ?? []) {
+      const oi = s[side]?.oi ?? 0;
+      if (oi > max) {
+        max = oi;
+        strike = s.strike;
+      }
+    }
+    return strike;
+  };
 
-  // green = the biggest-OI strike (within the top group) that is bullish (PCR > 1)
-  const bullStrike = topStrikes.find((s) => (s.pcr as number) > 1) ?? null;
+  const maxCallStrike = maxOiStrike("ce");
+  const maxPutStrike = maxOiStrike("pe");
 
-  // pink = the biggest-OI strike (within the top group) that is bearish (PCR < 1)
-  const bearPick = topStrikes.find((s) => (s.pcr as number) < 1) ?? null;
-  // if only one strike qualifies, it can't be both highest and lowest: keep green
-  const bearStrike =
-    bearPick && bearPick.strike !== bullStrike?.strike ? bearPick : null;
+  const rowCls = (strike: number) => {
+    const isCall = strike === maxCallStrike;
+    const isPut = strike === maxPutStrike;
+    const isAtm = strike === atm;
+
+    if (isAtm && (isCall || isPut))
+      return "bg-fuchsia-100 dark:bg-fuchsia-500/25 font-semibold";
+    if (isCall && isPut) return "bg-indigo-100 dark:bg-indigo-500/25";
+    if (isPut) return "bg-emerald-100 dark:bg-emerald-500/20"; // green: support
+    if (isCall) return "bg-pink-100 dark:bg-pink-500/20"; // pink: resistance
+    if (isAtm) return "bg-amber-50 dark:bg-amber-500/10 font-semibold";
+    return "";
+  };
 
   // algo time window closed: strategy is ACTIVE but may only close/reduce positions
   const sessionOut = active && live?.tradingWindowOpen === false;
@@ -946,12 +952,7 @@ export default function StrategyCard({
                             key={s.strike}
                             className={cn(
                               "border-t border-neutral-200 dark:border-neutral-800",
-                              s.strike === live.pcrStrikes!.atmStrike &&
-                                "bg-amber-50 dark:bg-amber-500/10 font-semibold",
-                              bullStrike?.strike === s.strike &&
-                                "bg-emerald-100 dark:bg-emerald-500/20",
-                              bearStrike?.strike === s.strike &&
-                                "bg-pink-100 dark:bg-pink-500/20",
+                              rowCls(s.strike),
                             )}
                           >
                             <td className="px-3 py-1.5 text-right text-rose-600 dark:text-rose-400">
