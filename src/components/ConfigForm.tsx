@@ -11,9 +11,9 @@ const MCX_TYPES = ["FUTCOM", "OPTFUT"];
 const OTHER_TYPES = ["EQ", "FUTIDX", "FUTSTK", "OPTIDX", "OPTSTK"];
 const MARKET_CLOSE: Record<string, [string, string]> = {
   NSE: ["09:00:00", "15:30:00"],
-  NFO: ["09:15:00", "15:45:00"],
+  NFO: ["09:15:00", "15:40:00"],
   BSE: ["09:00:00", "15:30:00"],
-  BFO: ["09:15:00", "15:45:00"],
+  BFO: ["09:15:00", "15:30:00"],
   MCX: ["09:00:00", "23:30:00"],
 };
 
@@ -46,6 +46,8 @@ const DEFAULTS: ConfigInput = {
   side: "BUY",
   underlyingExchange: "NSE",
   underlyingToken: "26000",
+  enableAutoSquareOff: false,
+  autoSquareOffTime: "15:28:30",
 };
 
 const KEYS = [
