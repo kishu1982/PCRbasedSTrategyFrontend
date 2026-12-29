@@ -262,6 +262,19 @@ export default function StrategyCard({
   // algo time window closed: strategy is ACTIVE but may only close/reduce positions
   const sessionOut = active && live?.tradingWindowOpen === false;
 
+  // auto square-off (compared in IST, whatever the browser's timezone)
+  const sqOn = config.enableAutoSquareOff === true;
+  const sqTime = config.autoSquareOffTime ?? "-";
+  const istTime = new Date().toLocaleTimeString("en-GB", {
+    timeZone: "Asia/Kolkata",
+    hourCycle: "h23",
+  });
+  const sqDue =
+    active &&
+    sqOn &&
+    !!config.autoSquareOffTime &&
+    istTime >= config.autoSquareOffTime;
+
   // price-level gate: only active when a level is set; blocks NEW trades only
   const priceLevel = live?.priceLevel ?? config.priceLevel ?? 0;
   const priceBlocked = active && priceLevel > 0 && live?.priceOk === false;
@@ -347,6 +360,12 @@ export default function StrategyCard({
           {lock && (
             <Pill tone="amber">
               Partial lock: {lock.trend} max {lock.lockedMaxTrades}
+            </Pill>
+          )}
+          {/* auto square-off pill */}
+          {sqOn && (
+            <Pill tone={sqDue ? "rose" : "indigo"}>
+              Square-off {sqTime} IST
             </Pill>
           )}
         </div>
@@ -547,6 +566,13 @@ export default function StrategyCard({
               </div>
               <Stat tone="indigo" label="Far %" value={`${farPct}%`} />
               <Stat tone="indigo" label="Lock to %" value={`${lockPct}%`} />
+              <div className="col-span-2">
+                <Stat
+                  tone={sqOn ? "emerald" : "neutral"}
+                  label="Auto square-off"
+                  value={sqOn ? `${sqTime} IST` : "Off"}
+                />
+              </div>
             </div>
           </div>
         </div>
@@ -560,6 +586,16 @@ export default function StrategyCard({
             <b>Session out:</b> outside the algo time window (
             {live.startTime ?? "-"} to {live.stopTime ?? "-"} IST). No new
             trades are placed. Only closing or reducing positions is allowed.
+          </div>
+        )}
+
+        {/* auto square-off: if enabled, the algo will stop placing new trades after the configured time. Any open positions will be closed at the next opportunity. */}
+        {sqDue && (
+          <div className="rounded-xl border border-rose-300 bg-rose-50 dark:bg-rose-500/10 dark:border-rose-500/30 px-3 py-2 text-sm text-rose-700 dark:text-rose-300">
+            <b>Auto square-off:</b> {sqTime} IST has passed. No new trades
+            today.
+            {!!live?.openPositions.length &&
+              ` ${live.openPositions.length} position(s) still open, please check.`}
           </div>
         )}
 
@@ -818,7 +854,9 @@ export default function StrategyCard({
                   </Pill>
                   <span>
                     {new Date(live.lastExecution.at).toLocaleString("en-IN")}
-                    {live.lastExecution.trendExit ? (
+                    {live.lastExecution.autoSquareOff ? (
+                      <> · Auto square-off</>
+                    ) : live.lastExecution.trendExit ? (
                       <> · Trend exit ({live.lastExecution.trend})</>
                     ) : (
                       <>

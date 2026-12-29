@@ -9,6 +9,13 @@ const PCR_EXCHANGES = ["NFO", "BFO", "MCX"];
 const EXCHANGES = ["NSE", "BSE", "NFO", "BFO", "MCX"];
 const MCX_TYPES = ["FUTCOM", "OPTFUT"];
 const OTHER_TYPES = ["EQ", "FUTIDX", "FUTSTK", "OPTIDX", "OPTSTK"];
+const MARKET_CLOSE: Record<string, [string, string]> = {
+  NSE: ["09:00:00", "15:30:00"],
+  NFO: ["09:15:00", "15:45:00"],
+  BSE: ["09:00:00", "15:30:00"],
+  BFO: ["09:15:00", "15:45:00"],
+  MCX: ["09:00:00", "23:30:00"],
+};
 
 const DEFAULTS: ConfigInput = {
   contractName: "NIFTY",
@@ -147,6 +154,8 @@ export default function ConfigForm({
       enablePartialBookingLogic: false,
       farPercentage: 0.16,
       lockMaxQuantityPercent: 50,
+      enableAutoSquareOff: false,
+      autoSquareOffTime: "15:28:30",
     };
     KEYS.forEach((k) => {
       if ((initial as any)[k] !== undefined) o[k] = (initial as any)[k];
@@ -243,6 +252,18 @@ export default function ConfigForm({
       return;
     }
 
+    // auto square-off check
+    if (f.enableAutoSquareOff) {
+      const t = toHms(f.autoSquareOffTime ?? "");
+      const [open, close] = MARKET_CLOSE[f.tradeExchange];
+      if (!t || t < open || t >= close) {
+        setError(
+          `Square-off time must be between ${open} and ${close} IST for ${f.tradeExchange}`,
+        );
+        return;
+      }
+    }
+
     setSaving(true);
     setError("");
     try {
@@ -252,6 +273,9 @@ export default function ConfigForm({
         KEYS.forEach((k) => {
           if (f[k] !== base[k]) diff[k] = f[k];
         });
+        if (diff.enableAutoSquareOff) {
+          diff.autoSquareOffTime = f.autoSquareOffTime;
+        }
         if (Object.keys(diff).length === 0) {
           onCancel();
           return;
@@ -548,6 +572,29 @@ export default function ConfigForm({
               onChange={(e) =>
                 set("lockMaxQuantityPercent", Number(e.target.value))
               }
+            />
+          </Field>
+          <Field label="Auto Square-Off">
+            <select
+              className={inputCls}
+              value={f.enableAutoSquareOff ? "ON" : "OFF"}
+              onChange={(e) =>
+                set("enableAutoSquareOff", e.target.value === "ON")
+              }
+            >
+              <option value="OFF">Disabled</option>
+              <option value="ON">Enabled</option>
+            </select>
+          </Field>
+          <Field label="Square-Off Time (IST)">
+            <input
+              type="time"
+              step={1}
+              className={inputCls}
+              disabled={!f.enableAutoSquareOff}
+              value={f.autoSquareOffTime ?? ""}
+              onChange={(e) => set("autoSquareOffTime", toHms(e.target.value))}
+              required={f.enableAutoSquareOff}
             />
           </Field>
 

@@ -33,6 +33,8 @@ export interface ConfigInput {
   enablePartialBookingLogic?: boolean; // default false
   farPercentage?: number; // percent, default 0.16
   lockMaxQuantityPercent?: number; // percent of maxTradesPerSide, default 50
+  enableAutoSquareOff?: boolean; // default false
+  autoSquareOffTime?: string; // 'HH:MM:SS' IST
 }
 
 export interface PcrConfig extends ConfigInput {
@@ -155,6 +157,7 @@ export interface LiveStrategy {
     targetLots: number;
     heldLots: number;
     trendExit?: boolean; // true = written by the trend-exit service
+    autoSquareOff?: boolean; // true = written by auto square-off
     trend?: "BULLISH" | "BEARISH"; // which side was exited
     priceLevel?: number;
     priceOk?: boolean;
