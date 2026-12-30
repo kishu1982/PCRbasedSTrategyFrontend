@@ -180,7 +180,7 @@ export interface LiveStrategy {
     error?: string;
   };
   trendExit?: null | {
-    state: "NO_DATA" | "ON_LEVEL" | "COUNTING" | "DUE";
+    state: "NO_DATA" | "ON_LEVEL" | "COUNTING" | "DUE" | "NO_POSITION";
     zone?: "ABOVE" | "BELOW";
     trendToExit?: "BULLISH" | "BEARISH";
     level: number;
