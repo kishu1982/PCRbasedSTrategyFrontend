@@ -284,6 +284,18 @@ export default function StrategyCard({
   const exitOn = config.exitOppositeEnabled === true && priceLevel > 0;
   const sustainMin = config.exitSustainMinutes ?? 3;
 
+  // is there an open position that this trend exit would close?
+  const exitTrend = live?.trendExit?.trendToExit;
+  const hasExitTarget =
+    !!live &&
+    (live.positionsOk === false || // positions unknown: don't hide the warning
+      live.openPositions.some((p) => {
+        const bullish = p.optType
+          ? (p.optType === "CE") === p.netQty > 0 // long CE or short PE
+          : p.netQty > 0; // futures
+        return !exitTrend || bullish === (exitTrend === "BULLISH");
+      }));
+
   // partial booking
   const partialOn = config.enablePartialBookingLogic === true;
   const farPct = config.farPercentage ?? 0.16;
@@ -577,7 +589,7 @@ export default function StrategyCard({
             </div>
           </div>
           {/* trend exit countdown */}
-          {active && exitOn && live && (
+          {active && exitOn && live && hasExitTarget && (
             <TrendExitBanner
               trendExit={live.trendExit}
               updatedAt={live.updatedAt}
