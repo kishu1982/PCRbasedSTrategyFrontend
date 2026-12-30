@@ -179,6 +179,18 @@ export interface LiveStrategy {
     }[];
     error?: string;
   };
+  trendExit?: null | {
+    state: "NO_DATA" | "ON_LEVEL" | "COUNTING" | "DUE";
+    zone?: "ABOVE" | "BELOW";
+    trendToExit?: "BULLISH" | "BEARISH";
+    level: number;
+    ltp?: number | null;
+    since?: string;
+    exitAt?: string;
+    remainingSeconds?: number | null;
+    lastResult?: string;
+    lastReason?: string;
+  };
   updatedAt: string;
 }
 

@@ -3,6 +3,7 @@ import { cn } from "@/lib/utils";
 import { useState } from "react";
 import { ChevronDown } from "lucide-react";
 import OiBarChart from "@/components/OiBarChart"; // for bar chart of OI per strike
+import TrendExitBanner from "@/components/TrendExitBanner";
 
 const n = (v: number | undefined | null, d = 2) =>
   v === undefined || v === null
@@ -519,6 +520,14 @@ export default function StrategyCard({
               />
             </div>
           </div>
+
+          {/* trend exit countdown */}
+          {active && exitOn && live && (
+            <TrendExitBanner
+              trendExit={live.trendExit}
+              updatedAt={live.updatedAt}
+            />
+          )}
 
           {/* COLUMN 3: Price level, trend exit, partial booking */}
           <div className="rounded-xl bg-indigo-50/50 dark:bg-indigo-500/5 border border-indigo-100 dark:border-indigo-500/10 p-3 space-y-2">
