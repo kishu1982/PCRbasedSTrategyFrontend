@@ -521,14 +521,6 @@ export default function StrategyCard({
             </div>
           </div>
 
-          {/* trend exit countdown */}
-          {active && exitOn && live && (
-            <TrendExitBanner
-              trendExit={live.trendExit}
-              updatedAt={live.updatedAt}
-            />
-          )}
-
           {/* COLUMN 3: Price level, trend exit, partial booking */}
           <div className="rounded-xl bg-indigo-50/50 dark:bg-indigo-500/5 border border-indigo-100 dark:border-indigo-500/10 p-3 space-y-2">
             <div className="text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
@@ -584,6 +576,13 @@ export default function StrategyCard({
               </div>
             </div>
           </div>
+          {/* trend exit countdown */}
+          {active && exitOn && live && (
+            <TrendExitBanner
+              trendExit={live.trendExit}
+              updatedAt={live.updatedAt}
+            />
+          )}
         </div>
       </div>
 
